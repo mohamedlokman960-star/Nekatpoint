@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="author" content="Mohamed Aguieb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e40af">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>مدرسة الاخوين العايب - إدخال نقاط الرقمنة</title>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<style>
+:root{
+  --bg:#f1f5f9;--card:#ffffff;--primary:#1e3a8a;--primary-light:#2563eb;
+  --success:#15803d;--danger:#b91c1c;--warn:#b45309;--absence:#0f766e;
+  --border:#cbd5e1;--text:#0f172a;--muted:#475569;--radius:14px;
+  --shadow:0 4px 14px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;padding:12px 12px 104px;background:var(--bg);color:var(--text);line-height:1.45}
+.container{max-width:920px;margin:auto}
+.top{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.school{
+  flex:1;text-align:center;background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:#fff;border-radius:var(--radius);padding:14px 10px;font-size:1.25rem;font-weight:800;
+  box-shadow:0 6px 18px rgba(30,58,138,.22);display:flex;flex-direction:column;justify-content:center;
+}
+.school small{font-size:.78rem;font-weight:500;opacity:.9;margin-top:2px}
+.icon-btn{
+  width:54px;font-size:1.45rem;background:#fff;color:var(--primary);
+  border:1px solid var(--border);border-radius:var(--radius);padding:0;box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;
+}
+.card{
+  background:var(--card);border:1px solid #e2e8f0;border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #f1f5f9;padding-bottom:8px}
+.card h2{margin:0;font-size:1.02rem;color:var(--primary);display:flex;align-items:center;gap:6px}
+.badge{background:#dbeafe;color:var(--primary);font-size:.75rem;padding:2px 8px;border-radius:99px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:.82rem;font-weight:700;margin-bottom:4px;color:#334155}
+input,select{
+  width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:10px;
+  font-size:.95rem;background:#fff;color:var(--text);transition:border-color .15s;
+}
+input:focus,select:focus{outline:none;border-color:var(--primary-light)}
+button,.btn{
+  padding:11px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;
+  font-size:.9rem;color:#fff;background:var(--primary-light);text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s,opacity .15s;
+}
+button:active,.btn:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.b-s{background:var(--success)}.b-w{background:var(--warn)}.b-d{background:var(--danger)}.b-a{background:var(--absence)}
+.b-o{background:#fff;color:var(--text);border:1.5px solid var(--border)}
+.b-tg{background:#0284c7}.b-wa{background:#16a34a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.active{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#eff6ff,#dbeafe);border:1.5px solid #93c5fd;border-radius:12px;padding:12px;
+}
+.sname{font-size:1.3rem;font-weight:800;color:var(--primary)}
+#bigInput{font-size:1.55rem;text-align:center;font-weight:800;width:125px;border:2px solid var(--primary-light);background:#fff}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr;margin-top:10px}
+.pad button{padding:15px 0;font-size:1.35rem;background:#f8fafc;color:var(--text);border:1.5px solid var(--border)}
+.pad button:active{background:#e2e8f0}
+.pad .ok{background:var(--success);color:#fff;border-color:var(--success);grid-column:span 2}
+.pad .z{grid-column:span 2}
+.abs-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}
+.methods label.btn{margin:0}
+.status{font-size:.86rem;padding:9px 11px;border-radius:10px;background:#f8fafc;border:1px dashed var(--border);margin-top:10px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#e2e8f0;padding:4px 9px;border-radius:6px;font-weight:700;font-size:.85rem}
+details{margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:#f8fafc}
+details summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--primary)}
+details label{display:flex;gap:8px;align-items:center;font-weight:600;margin:8px 0 0}
+details input[type=checkbox]{width:auto}
+.progress-wrap{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress-bar{height:100%;background:var(--success);width:0%;transition:width .25s}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid #e2e8f0;padding:7px 8px;text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:#f1f5f9;z-index:2;color:#334155}
+tr.cur{background:#dbeafe}
+tr.done td:first-child{border-right:4px solid var(--success)}
+.cell{width:88px;text-align:center;font-weight:700;padding:6px;border:1.5px solid #cbd5e1;border-radius:8px}
+.cell.abs{border-color:var(--absence);background:#f0fdfa;color:var(--absence)}
+.cell.bad{border-color:var(--danger);background:#fef2f2}
+.pnl{border:2px solid var(--success);background:#f0fdf4}
+.bar{
+  position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--border);z-index:20;box-shadow:0 -4px 16px rgba(0,0,0,.06);
+}
+.bar button{flex:1;padding:12px 8px;font-size:.92rem}
+#savePanel{position:fixed;left:12px;right:12px;bottom:76px;z-index:40;margin:0;box-shadow:0 12px 32px rgba(15,23,42,.28)}
+#toast{
+  position:fixed;left:12px;right:12px;top:12px;background:#0f172a;color:#fff;
+  padding:11px 14px;border-radius:12px;font-size:.9rem;z-index:50;opacity:0;
+  pointer-events:none;transition:opacity .2s;box-shadow:0 8px 20px rgba(0,0,0,.22);
+}
+#toast.show{opacity:.97}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:60;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.modal{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 10px;color:var(--primary);font-size:1.1rem}
+.modal ol{padding-right:20px;margin:8px 0 14px;font-size:.92rem;color:#334155}
+.modal li{margin-bottom:8px}
+.sign{direction:ltr;text-align:center;margin:6px 0 0;padding:2px 0 6px;user-select:none;opacity:.85;font-family:"Great Vibes","Snell Roundhand","Brush Script MT","Segoe Script","Lucida Handwriting",cursive;font-size:1.5rem;line-height:1.2;color:#1e3a8a;letter-spacing:.4px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="top">
+    <button class="icon-btn" id="installBtn" hidden title="تثبيت التطبيق" aria-label="تثبيت التطبيق">📲</button>
+    <div class="school">
+      <span id="schoolName">مدرسة الاخوين العايب</span>
+      <small>منظومة حجز نقاط الرقمنة — نسخة الأساتذة</small>
+    </div>
+    <button class="icon-btn" id="helpBtn" title="طريقة التثبيت والاستعمال" aria-label="مساعدة">❓</button>
+  </header>
+
+  <div id="envBanner" class="card" style="background:#fffbeb;border-color:#fcd34d;display:none">
+    <div style="font-weight:800;color:#92400e;margin-bottom:4px">⚠ تنبيه مهم بخصوص الحفظ والإرسال</div>
+    <div id="envBannerText" style="font-size:.86rem;color:#78350f"></div>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>① إعداد الملف والمادة</h2>
+      <span class="badge" id="draftBadge" hidden>حفظ تلقائي نشط ✔</span>
+    </div>
+    <div class="grid">
+      <div>
+        <label for="excelFile">ملف إكسل الرقمنة (.xlsx)</label>
+        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+        <button class="b-o" id="openDirect" style="display:none;margin-top:6px;width:100%">📂 فتح بحفظ مباشر في نفس الملف</button>
+      </div>
+      <div><label for="sheetSel">المادة (ورقة العمل)</label><select id="sheetSel" disabled></select></div>
+      <div><label for="colSel">العمود المراد تعبئته</label><select id="colSel" disabled></select></div>
+      <div><label for="maxGrade">العلامة القصوى</label><input type="number" id="maxGrade" value="10" step="0.5" min="1"></div>
+      <div><label for="langSel">لغة الملاحظات</label>
+        <select id="langSel"><option value="auto">تلقائي (حسب المادة)</option><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></div>
+    </div>
+    <div id="langInfo" style="font-size:.8rem;color:var(--muted);margin-top:6px"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>② إدخال النقاط</h2>
+      <span class="badge" id="counter">0 / 0</span>
+    </div>
+    <div class="active">
+      <div>
+        <div style="font-size:.8rem;color:var(--muted)">التلميذ الحالي</div>
+        <div class="sname" id="curName">— حمّل ملف الإكسل أولًا —</div>
+      </div>
+      <div class="row" style="margin:0">
+        <button class="b-o" id="prev">▶ السابق</button>
+        <input type="text" id="bigInput" placeholder="النقطة" autocomplete="off" inputmode="none" enterkeyhint="next" disabled>
+        <button class="b-s" id="save">حفظ ◀</button>
+      </div>
+    </div>
+
+    <div class="pad" id="pad">
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="del">⌫</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="half">½</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k=".">.</button>
+      <button data-k="0" class="z">0</button><button data-k="ok" class="ok">حفظ ◀</button>
+    </div>
+
+    <div class="abs-row">
+      <button class="b-a" data-abs="غ م">غ م</button>
+      <button class="b-a" data-abs="غياب مبرر">غياب مبرر</button>
+      <button class="b-a" data-abs="ب غ م">ب غ م</button>
+      <button class="b-o" id="clearCur">مسح</button>
+    </div>
+
+    <div class="methods">
+      <button class="b-w" id="voiceBtn">🎤 إدخال صوتي</button>
+      <button class="b-d" id="stopVoiceBtn" disabled>⏹ إيقاف الصوت</button>
+      <button class="b-w" id="dictToggle">🎙 إملاء بالكيبورد</button>
+      <label class="btn b-o" for="camFile">📸 كاميرا</label>
+      <label class="btn b-o" for="imgFile">🖼 صورة (OCR)</label>
+    </div>
+    <input type="file" id="imgFile" accept="image/*" style="display:none">
+    <input type="file" id="camFile" accept="image/*" capture="environment" style="display:none">
+    <div id="dictCur" style="font-size:.85rem;color:var(--muted);margin-top:8px"></div>
+    <input type="text" id="dictInput" placeholder="يظهر هنا ما تنطقه بميكروفون الكيبورد" autocomplete="off" style="margin-top:6px">
+
+    <div class="status" id="status">حمّل ملف الرقمنة أولاً، ثم أدخل النقاط بلوحة الأرقام أو الصوت أو الكاميرا.</div>
+    <div id="ocrBox" class="status" style="display:none">
+      <div>الأرقام المقروءة (تُوزَّع ابتداءً من التلميذ الحالي):</div>
+      <div class="chips" id="ocrChips"></div>
+      <div class="row"><button class="b-s" id="ocrApply">تطبيق</button><button class="b-d" id="ocrCancel">إلغاء</button></div>
+    </div>
+
+    <details>
+      <summary>⚙ إعدادات الإدخال والبريد الإلكتروني للإدارة</summary>
+      <div style="margin-top:8px">
+        <label for="adminEmail">بريد الإدارة المستلم للملفات</label>
+        <input type="email" id="adminEmail" value="elayebfrere@gmail.com" dir="ltr">
+      </div>
+      <label><input type="checkbox" id="auto" checked> حفظ تلقائي بعد الرقم (½ خلال لحظة لنصف نقطة)</label>
+      <label><input type="checkbox" id="phoneKb"> استعمال لوحة مفاتيح الهاتف في الخانة الكبيرة</label>
+      <label><input type="checkbox" id="safeName"> اسم ملف إنجليزي آمن عند التصدير</label>
+      <div style="margin-top:8px"><label for="soundSel">🔊 صوت النقر على المفاتيح</label>
+        <select id="soundSel"><option value="none">بدون صوت</option><option value="click">نقرة خفيفة</option><option value="mech">كيبورد ميكانيكي</option><option value="tick">تكّة</option><option value="pop">فقاعة</option><option value="beep">صفير قصير</option><option value="wood">خشبي</option><option value="bell">جرس</option></select></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>③ قائمة التلاميذ والمراجعة</h2>
+      <span id="summary" style="font-weight:700;font-size:.85rem;color:var(--success)"></span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progBar"></div></div>
+    <div class="wrap"><table><thead><tr><th>#</th><th>الاسم واللقب</th><th>النقطة</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <div class="row">
+      <button class="b-s" id="copyGrades">📋 نسخ النقاط</button>
+      <button class="b-o" id="copyRemarks">📋 نسخ الملاحظات</button>
+      <button class="b-d" id="resetAll" style="margin-right:auto">🗑 مسح الكل</button>
+    </div>
+  </section>
+
+  <section class="card pnl" id="savePanel" hidden>
+    <div class="card-head" style="border-bottom-color:#bbf7d0">
+      <h2 style="color:var(--success)">✔ الملف جاهز للإرسال: <span id="saveName"></span></h2>
+      <button class="b-o" id="panelClose" style="padding:5px 10px">✕</button>
+    </div>
+    <div style="font-size:.86rem;color:#166534;margin-bottom:8px">
+      اختر وسيلة الإرسال المناسبة لإرسال ملف الإكسل مباشرة إلى الإدارة:
+    </div>
+    <div class="row">
+      <button class="b-s" id="panelShare" style="flex:1">📤 إرسال مباشر (واتساب / تيليغرام / Gmail)</button>
+      <a class="btn b-o" id="saveLink" download style="flex:1">⬇ حفظ في الهاتف</a>
+    </div>
+    <div class="row">
+      <a class="btn b-w" id="mailLink" href="#" style="flex:1">✉ فتح البريد الإلكتروني</a>
+      <button class="b-o" id="copySheetFallback" style="flex:1">📋 نسخ النقاط احتياطياً</button>
+    </div>
+  </section>
+  <footer class="sign" aria-label="Mohamed Aguieb">Mohamed Aguieb</footer>
+</div>
+
+<div class="bar">
+  <button class="b-s" id="exportBtn" disabled>⬇ حفظ الملف</button>
+  <button class="b-tg" id="shareBtn" disabled>📤 إرسال للإدارة</button>
+  <button class="b-w" id="mailBtn" disabled>✉ إيميل</button>
+</div>
+<div id="toast"></div>
+
+<div class="modal-bg" id="helpModal" hidden>
+  <div class="modal">
+    <h3>📲 كيف تثبّت التطبيق وتعمل عليه بنجاح؟</h3>
+    <ol>
+      <li><strong>تثبيت التطبيق على الهاتف:</strong> افتح رابط التطبيق في متصفح <b>Google Chrome</b>، ثم اضغط على أيقونة <b>📲</b> أعلى الشاشة (أو القائمة <b>⋮</b> ← <b>تثبيت التطبيق</b>). سيظهر التطبيق بأيقونته على شاشتك مثل أي تطبيق عادي.</li>
+      <li><strong>حفظ العمل تلقائياً:</strong> أي نقطة تدخلها تُحفظ تلقائياً في ذاكرة هاتفك حتى لو أغلقت التطبيق قبل إكمال القسم.</li>
+      <li><strong>الإرسال في وقته:</strong> بعد الانتهاء، اضغط <b>📤 إرسال للإدارة</b> في الشريط السفلي واختر واتساب أو تيليغرام أو Gmail لإرسال ملف الإكسل فوراً.</li>
+      <li><strong>ملاحظة حول ملفات APK المحوَّلة:</strong> أغلفة APK التقليدية تمنع تحميل الملفات أو مشاركتها أمنياً؛ لذلك التثبيت عبر Chrome (PWA) هو الطريقة الرسمية والمضمونة لعمل الحفظ والإرسال.</li>
+    </ol>
+    <button class="b-s" id="closeHelp" style="width:100%">فهمت، إغلاق</button>
+  </div>
+</div>
+
+<script>
+const SCHOOL = "مدرسة الاخوين العايب";
+const ABS = ["غ م","غياب مبرر","ب غ م"];
+const $ = id => document.getElementById(id);
+let students = [], vals = {}, cur = 0, ocrNums = [];
+
+// Environment detection
+const IS_FILE = location.protocol === "file:";
+const IS_WEBVIEW = /; wv\)|\bwv\b|FBAN|FBAV|Instagram|MicroMessenger|TikTok|Snapchat/i.test(navigator.userAgent);
+if(IS_FILE || IS_WEBVIEW){
+  $("envBanner").style.display = "block";
+  $("envBannerText").innerHTML = IS_WEBVIEW
+    ? "أنت تفتح التطبيق داخل غلاف WebView/APK قد يمنع حفظ الملفات ومشاركتها. للحصول على حفظ وإرسال مباشر، افتح رابط التطبيق في <b>Google Chrome</b> واضغط <b>تثبيت التطبيق</b>."
+    : "الصفحة مفتوحة كملف محلي (file://). لتفعيل التثبيت والمشاركة والإدخال الصوتي، افتحها عبر رابط الإنترنت (https://) في متصفح Chrome.";
+}
+
+// Help modal
+$("helpBtn").onclick = () => { $("helpModal").hidden = false; };
+$("closeHelp").onclick = () => { $("helpModal").hidden = true; };
+$("helpModal").onclick = e => { if(e.target === $("helpModal")) $("helpModal").hidden = true; };
+
+// Admin email persistence
+try{
+  const savedMail = localStorage.getItem("rk_admin_email");
+  if(savedMail) $("adminEmail").value = savedMail;
+}catch(_){}
+$("adminEmail").addEventListener("change", () => {
+  try{ localStorage.setItem("rk_admin_email", $("adminEmail").value.trim()); }catch(_){}
+});
+const getMailTo = () => ($("adminEmail").value || "elayebfrere@gmail.com").trim();
+
+const AR = {"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9};
+const WORDS = {"صفر":0,"واحد":1,"واحدة":1,"اثنان":2,"اثنين":2,"إثنين":2,"ثلاثة":3,"ثلاث":3,"أربعة":4,"اربعة":4,"أربع":4,"خمسة":5,"خمس":5,"ستة":6,"ست":6,"سبعة":7,"سبع":7,"ثمانية":8,"ثمان":8,"تسعة":9,"تسع":9,"عشرة":10,"عشر":10};
+const max = () => parseFloat($("maxGrade").value) || 10;
+const norm = s => String(s).replace(/[٠-٩]/g, d => AR[d]).replace(/[٫،,]/g, ".").trim();
+
+function parseValue(raw){
+  let s = norm(raw);
+  if(!s) return {v:""};
+  if(ABS.includes(raw.trim())) return {v:raw.trim()};
+  if(/^\d+(\.\d+)?$/.test(s)){
+    const n = parseFloat(s);
+    return n>=0 && n<=1000 ? {v:Math.round(n*100)/100} : {err:true, v:raw};
+  }
+  return {err:true, v:raw};
+}
+
+// ---- Auto-save draft in localStorage per fileName
+function draftKey(){ return fileName ? "rk_draft_" + fileName : ""; }
+function saveDraft(){
+  const dk = draftKey(); if(!dk) return;
+  try{
+    localStorage.setItem(dk, JSON.stringify({vals, ts: Date.now()}));
+    $("draftBadge").hidden = false;
+  }catch(_){}
+}
+function loadDraft(){
+  const dk = draftKey(); if(!dk) return false;
+  try{
+    const raw = localStorage.getItem(dk);
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(data && data.vals && Object.keys(data.vals).length){
+      vals = data.vals;
+      $("draftBadge").hidden = false;
+      return true;
+    }
+  }catch(_){}
+  return false;
+}
+function clearDraft(){
+  const dk = draftKey(); if(!dk) return;
+  try{ localStorage.removeItem(dk); $("draftBadge").hidden = true; }catch(_){}
+}
+
+// ---- load excel
+let wb, ws, origBuf, fileName="", sheetName="", hr=0, gc=0, obsC=0;
+const txt = c => { let v=c.value; if(v==null) return ""; if(typeof v==="object"){ if(v.richText) return v.richText.map(t=>t.text).join(""); if("result" in v) return String(v.result??""); if(v instanceof Date) return v.toISOString().slice(0,10);} return String(v).trim(); };
+const findHeader = w => { for(let r=1;r<=15;r++) if(txt(w.getRow(r).getCell(1)).toLowerCase()==="matricule" || (txt(w.getRow(r).getCell(2)).toLowerCase()==="nom" && txt(w.getRow(r).getCell(3)).toLowerCase()==="prenom")) return r; return 0; };
+const key = s => sheetName+"|"+s.r+"|"+gc;
+const remKey = s => sheetName+"|"+s.r+"|"+obsC;
+const REM = {ar:["دون الوسط","متوسط","حسن","جيد","ممتاز"], fr:["Insuffisant","Moyen","Assez bien","Bien","Très bien"], en:["Below average","Average","Fairly good","Good","Excellent"]};
+const LANGCODE = {ar:"ar-DZ", fr:"fr-FR", en:"en-US"};
+let curLang = "ar";
+function detectLang(){
+  const o = $("langSel").value; if(o!=="auto") return o;
+  const hay = (sheetName+" "+fileName).toLowerCase();
+  if(/فرنس|français|francais|french|\bfr\b/.test(hay)) return "fr";
+  if(/انجليز|إنجليز|انكليز|english|anglais|\ben\b/.test(hay)) return "en";
+  let heads=""; const lab=ws.getRow(hr+1); for(let c=5;c<=ws.columnCount;c++) heads+=" "+txt(lab.getCell(c));
+  heads=heads.toLowerCase();
+  if(/[a-z]/.test(heads) && !/[\u0600-\u06FF]/.test(heads)){
+    if(/reading|writing|listening|speaking|\bmark|\btest\b|\bexam\b|\bhomework|\bproject\b/.test(heads) && !/lecture|écri|ecri|expression|évaluation|compréhension|production|devoir|moyenne/.test(heads)) return "en";
+    return "fr";
+  }
+  return "ar";
+}
+const REM_OOR = {ar:"نقطة خارج النطاق", fr:"Note hors limite", en:"Score out of range"};
+function remark(v){ if(typeof v!=="number") return ""; if(v>max()) return REM_OOR[curLang]; const x=v/max()*10; return REM[curLang][x<5?0:x<7?1:x<8.5?2:x<9.5?3:4]; }
+function applyRemark(s,v){
+  if(!obsC) return; const k=remKey(s), oor = typeof v==="number" && v>max();
+  if(oor || gc===obsC-1) vals[k]=remark(v);
+  else if(Object.values(REM_OOR).includes(vals[k])) vals[k]="";
+}
+function refreshRemarks(){ if(!obsC) return; students.forEach(s=>{ const v=getV(s); if(typeof v==="number") applyRemark(s,v); }); render(); }
+const getV = s => vals[key(s)];
+
+function safeName(n){
+  n = (n||"").trim().replace(/[\\/:*?"<>|]/g,"_");
+  if(!n) return "نقاط_الرقمنة.xlsx";
+  return /\.xlsx$/i.test(n) ? n : n.replace(/\.(xls|xlsm|xlsb|csv|tmp)$/i,"") + ".xlsx";
+}
+let fileHandle = null;
+$("excelFile").addEventListener("change", e => { const f = e.target.files[0]; if(f){ fileHandle = null; loadFile(f); } });
+async function loadFile(f){
+  fileName = safeName(f.name);
+  try{
+    origBuf = await f.arrayBuffer(); wb = new ExcelJS.Workbook(); await wb.xlsx.load(origBuf.slice(0));
+    const names = wb.worksheets.filter(w=>findHeader(w)>0).map(w=>w.name);
+    if(!names.length){ setStatus("لم أجد في الملف أي ورقة بصيغة «وثيقة حجز النقاط» (عمود matricule)."); return; }
+    vals = {};
+    const restored = loadDraft();
+    $("sheetSel").innerHTML = names.map(n=>`<option>${n}</option>`).join("");
+    $("sheetSel").disabled = false; loadSheet();
+    setStatus(restored
+      ? "✔ تم استرجاع مسودة النقاط المحفوظة تلقائياً لهذا الملف ("+names.length+" مادة)."
+      : "تم تحميل "+names.length+" مادة. اختر المادة والعمود ثم ابدأ الإدخال.");
+  }catch(err){ setStatus("تعذّر قراءة الملف: "+err.message); }
+}
+if(window.showOpenFilePicker){
+  $("openDirect").style.display="flex";
+  $("openDirect").onclick = async () => {
+    try{
+      const [fh] = await window.showOpenFilePicker({types:[{description:"Excel", accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]});
+      fileHandle = fh; await loadFile(await fh.getFile());
+    }catch(err){ if(err.name!=="AbortError") setStatus("تعذّر فتح الملف: "+err.message); }
+  };
+}
+$("sheetSel").addEventListener("change", loadSheet);
+$("colSel").addEventListener("change", buildStudents);
+
+function loadSheet(){
+  sheetName = $("sheetSel").value; ws = wb.getWorksheet(sheetName); hr = findHeader(ws);
+  const school = txt(ws.getCell("A4")); if(school) $("schoolName").textContent = school;
+  const lab = ws.getRow(hr+1); let opts="";
+  for(let c=5;c<=ws.columnCount;c++){ const t=txt(lab.getCell(c)); if(/\/\s*\d+/.test(t)) opts += `<option value="${c}">${t}</option>`; }
+  obsC=0; for(let c=1;c<=ws.columnCount;c++) if(txt(ws.getRow(hr).getCell(c)).toLowerCase()==="obs") obsC=c;
+  curLang = detectLang(); $("langInfo").textContent = "لغة الملاحظات: "+{ar:"العربية",fr:"Français",en:"English"}[curLang];
+  if(typeof recognition!=="undefined" && recognition) recognition.lang = LANGCODE[curLang];
+  $("colSel").innerHTML = opts; $("colSel").disabled = !opts;
+  buildStudents();
+}
+
+function buildStudents(){
+  gc = +$("colSel").value; students = [];
+  const m = $("colSel").selectedOptions[0]?.textContent.match(/\/\s*(\d+)/); if(m) $("maxGrade").value = m[1];
+  for(let r=hr+2;r<=ws.rowCount;r++){
+    const row = ws.getRow(r); if(!txt(row.getCell(1))) continue;
+    const s = {r, name:(txt(row.getCell(2))+" "+txt(row.getCell(3))).trim()}; students.push(s);
+    const k = key(s);
+    if(!(k in vals)){ const ex=row.getCell(gc).value; if(ex!=null && ex!=="") vals[k] = typeof ex==="number" ? ex : txt(row.getCell(gc)); }
+  }
+  cur = 0; $("exportBtn").disabled = $("mailBtn").disabled = $("shareBtn").disabled = !students.length; $("bigInput").disabled = !students.length;
+  render();
+}
+
+// ---- render
+function render(){
+  $("tbody").innerHTML = students.map((s,i)=>{
+    const v = getV(s); const has = v!==undefined && v!=="";
+    const isAbs = ABS.includes(v);
+    const bad = has && !isAbs && !(typeof v==="number" && v>=0 && v<=max());
+    return `<tr class="${i===cur?"cur":""} ${has?"done":""}" data-i="${i}"><td>${i+1}</td><td>${s.name}</td>
+      <td><input inputmode="decimal" enterkeyhint="next" class="cell ${isAbs?"abs":""} ${bad?"bad":""}" data-i="${i}" value="${has?v:""}"></td>
+      <td>${has?(isAbs?"غائب":bad?(typeof v==="number"&&v>max()?"⚠ خارج النطاق":"⚠ خطأ"):"✔"):"…"}</td><td>${vals[remKey(s)]||""}</td></tr>`;
+  }).join("");
+  const s = students[cur];
+  $("curName").textContent = s ? s.name : "— حمّل ملف الإكسل أولًا —";
+  $("dictCur").textContent = s ? "الحالي: "+s.name+" ("+(cur+1)+"/"+students.length+")" : "";
+  $("counter").textContent = s ? `${cur+1} / ${students.length}` : "0 / 0";
+  $("bigInput").value = s && getV(s)!==undefined ? getV(s) : "";
+  const filled = students.filter(x=>{const v=getV(x);return v!==undefined&&v!==""}).length;
+  $("summary").textContent = students.length ? `${filled} / ${students.length} منجز` : "";
+  $("progBar").style.width = students.length ? Math.round((filled/students.length)*100)+"%" : "0%";
+  const row = document.querySelector("tr.cur"), w = document.querySelector(".wrap");
+  if(row && w) w.scrollTop = row.offsetTop - w.clientHeight/2 + row.clientHeight/2;
+}
+
+function setCur(raw, advance=true){
+  const s = students[cur]; if(!s){ setStatus("حمّل ملف الإكسل أولًا."); return false; }
+  const p = parseValue(String(raw));
+  if(p.err){ setStatus("⚠ قيمة غير صالحة (0 إلى "+max()+" أو رمز غياب): "+raw); return false; }
+  vals[key(s)] = p.v;
+  applyRemark(s, p.v);
+  saveDraft();
+  if(advance && cur<students.length-1) cur++;
+  render(); if(advance && $("phoneKb").checked) $("bigInput").focus();
+  return true;
+}
+
+$("bigInput").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); setCur($("bigInput").value); }});
+let autoT=null;
+document.getElementById("pad").addEventListener("click", e => {
+  const k = e.target.dataset.k; if(!k) return;
+  clearTimeout(autoT); const inp=$("bigInput"); let v=inp.value;
+  if(k==="ok"){ setCur(v); return; }
+  if(k==="del") v=v.slice(0,-1);
+  else if(k==="half"){ v = v==="" ? "0.5" : /^\d+$/.test(v) ? v+".5" : v; inp.value=v; if($("auto").checked) setCur(v); return; }
+  else if(k==="."){ if(v!=="" && !v.includes(".")) v+="."; }
+  else v+=k;
+  inp.value=v;
+  if($("auto").checked && /^\d+(\.\d+)?$/.test(v)){
+    const n=parseFloat(v);
+    if(v.includes(".") || n*10>max() || n>max()) autoT=setTimeout(()=>setCur(v),700);
+  }
+});
+$("save").onclick = () => setCur($("bigInput").value);
+$("prev").onclick = () => { if(cur>0){cur--;render();$("bigInput").focus();} };
+$("clearCur").onclick = () => setCur("", false);
+document.querySelectorAll("[data-abs]").forEach(b => b.onclick = () => setCur(b.dataset.abs));
+let cellT=null;
+const focusCell = () => { const el=document.querySelector('.cell[data-i="'+cur+'"]'); if(el){ el.focus(); el.select&&el.select(); } };
+const isComplete = v => { const n=parseFloat(v); return /^\d+(\.\d+)?$/.test(v) && (v.includes(".") || n*10>max() || n>max()); };
+$("tbody").addEventListener("change", e => {
+  if(!e.target.classList.contains("cell") || !e.target.isConnected) return;
+  clearTimeout(cellT); cur=+e.target.dataset.i; setCur(e.target.value,false);
+});
+$("tbody").addEventListener("keydown", e => {
+  if(e.key!=="Enter" || !e.target.classList.contains("cell")) return;
+  e.preventDefault(); clearTimeout(cellT); cur=+e.target.dataset.i;
+  if(setCur(e.target.value)) focusCell();
+});
+$("tbody").addEventListener("input", e => {
+  if(!e.target.classList.contains("cell")) return;
+  clearTimeout(cellT); const el=e.target, v=norm(el.value);
+  if(isComplete(v)) cellT=setTimeout(()=>{ if(!el.isConnected) return; cur=+el.dataset.i; if(setCur(v)) focusCell(); },700);
+});
+$("phoneKb").addEventListener("change", () => { const on=$("phoneKb").checked; $("bigInput").setAttribute("inputmode", on?"decimal":"none"); if(on) $("bigInput").focus(); });
+$("bigInput").addEventListener("input", () => {
+  if(!$("phoneKb").checked || !$("auto").checked) return;
+  clearTimeout(autoT); const v=norm($("bigInput").value);
+  if(isComplete(v)) autoT=setTimeout(()=>setCur(v),700);
+});
+$("langSel").addEventListener("change", () => { if(!ws) return; curLang=detectLang(); $("langInfo").textContent="لغة الملاحظات: "+{ar:"العربية",fr:"Français",en:"English"}[curLang]; if(typeof recognition!=="undefined" && recognition) recognition.lang=LANGCODE[curLang]; refreshRemarks(); });
+$("tbody").addEventListener("click", e => {
+  const tr = e.target.closest("tr"); if(tr && e.target.tagName!=="INPUT"){ cur=+tr.dataset.i; render(); }
+});
+$("resetAll").onclick = () => { if(confirm("مسح كل النقاط المدخلة (في كل المواد)؟")){ vals={}; clearDraft(); buildStudents(); } };
+let toastT=null;
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"), Math.min(9000, 2500+t.length*45)); }
+function setStatus(t){ $("status").textContent = t; toast(t); }
+window.addEventListener("error", e => setStatus("⚠ خطأ: "+e.message));
+window.addEventListener("unhandledrejection", e => setStatus("⚠ خطأ: "+((e.reason && e.reason.message) || e.reason)));
+
+// ---- voice
+Object.assign(WORDS,{"zero":0,"zéro":0,"un":1,"une":1,"deux":2,"trois":3,"quatre":4,"cinq":5,"six":6,"sept":7,"huit":8,"neuf":9,"dix":10,"one":1,"two":2,"three":3,"four":4,"five":5,"seven":7,"eight":8,"nine":9,"ten":10});
+function spokenToValue(t){
+  t = t.trim();
+  if(/غير\s*مبرر|non\s*justifi|unjustified|unexcused|بدون|ب ?غ ?م/i.test(t)) return "ب غ م";
+  if(/مبرر|justifi|excused/i.test(t)) return "غياب مبرر";
+  if(/غائب|غياب|غ ?م|absent|absence/i.test(t)) return "غ م";
+  const s = norm(t).toLowerCase();
+  const wv = w => { if(/^\d+$/.test(w)) return w; if(w in WORDS) return String(WORDS[w]); const k=w.replace(/^و/,""); return k in WORDS ? String(WORDS[k]) : null; };
+  const half = /نصف|demi|half/.test(s);
+  const sep = s.match(/(\S+)\s*(?:فاصلة|virgule|point|comma)\s*(\S+)/);
+  if(sep){ const a=wv(sep[1]), b=wv(sep[2]); if(a!==null && b!==null) return a+"."+b; }
+  const m = s.match(/\d+(\.\d+)?/);
+  if(m) return half && !m[0].includes(".") ? String(parseFloat(m[0])+0.5) : m[0];
+  let total=null;
+  for(const w of s.split(/\s+/)){ const v=wv(w); if(v!==null) total=(total||0)+parseFloat(v); }
+  if(half) total=(total||0)+0.5;
+  return total===null ? null : String(total);
+}
+const nz = s => String(s).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().trim();
+function findStudent(t){
+  const toks = nz(t).split(/\s+/).filter(w=>w.length>1);
+  let best=0, idxs=[];
+  students.forEach((s,i)=>{
+    let sc=0;
+    for(const w of nz(s.name).split(/\s+/)){
+      if(w.length>1 && toks.some(x=>x===w || (x.length>3 && w.length>3 && (w.startsWith(x)||x.startsWith(w))))) sc++;
+    }
+    if(sc>best){ best=sc; idxs=[i]; } else if(sc===best && sc>0) idxs.push(i);
+  });
+  return best>=1 ? {idxs, score:best} : null;
+}
+function handleSpoken(t){
+  if(/تخطي|التالي|اللي بعده|suivant|\bnext\b|skip/i.test(t)){ cur=Math.min(students.length-1,cur+1); render(); return; }
+  let rest=t;
+  const f=findStudent(t);
+  if(f){
+    if(f.idxs.length>1){ setStatus("الاسم غير محدد: "+f.idxs.slice(0,4).map(i=>students[i].name).join(" / ")+" — قل الاسم واللقب معًا."); return; }
+    cur=f.idxs[0]; render();
+    const nt=nz(students[cur].name).split(/\s+/);
+    rest=t.split(/\s+/).filter(w=>!nt.includes(nz(w))).join(" ");
+  }
+  const v=spokenToValue(rest);
+  if(v===null){ setStatus(f ? "تم اختيار: "+students[cur].name+" — قل النقطة." : "لم أفهم: «"+t+"»"); return; }
+  const name=students[cur].name;
+  if(setCur(v)) setStatus(`تم تسجيل (${v}) للتلميذ: ${name}`);
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null, isListening = false, wantListen = false, voiceErr = false;
+const voiceBtn = $("voiceBtn"), stopVoiceBtn = $("stopVoiceBtn"), voiceStatusEl = $("status");
+function setVoiceUiState(l){ isListening = l; voiceBtn.disabled = l; stopVoiceBtn.disabled = !l; }
+
+if(!SR){
+  voiceBtn.addEventListener("click", () => {
+    voiceStatusEl.textContent = "المتصفح الحالي لا يدعم الإدخال الصوتي المباشر؛ استعمل Google Chrome أو زر «إملاء بالكيبورد».";
+  });
+}else{
+  recognition = new SR();
+  recognition.lang = "ar-DZ";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => { voiceErr = false; setVoiceUiState(true); voiceStatusEl.textContent = "جاري الاستماع... قل اسم التلميذ ثم النقطة (مثال: «العايب بيان ثمانية»)."; };
+  recognition.onresult = ev => {
+    let transcript = "", isFinal = false;
+    for(let i = ev.resultIndex; i < ev.results.length; i++){
+      transcript += ev.results[i][0].transcript;
+      if(ev.results[i].isFinal) isFinal = true;
+    }
+    transcript = transcript.trim();
+    voiceStatusEl.textContent = `سمعت: "${transcript}"`;
+    if(!isFinal) return;
+    if(students.length) handleMany(transcript);
+  };
+  recognition.onerror = e => {
+    if(e.error==="language-not-supported" && recognition.lang!=="ar-SA"){ recognition.lang="ar-SA"; try{ recognition.start(); }catch(_){} return; }
+    voiceErr = true; wantListen = false; setVoiceUiState(false);
+    const messages = {
+      "not-allowed": "تم رفض إذن الميكروفون. فعّل إذن الميكروفون في إعدادات المتصفح.",
+      "service-not-allowed": "خدمة التعرف الصوتي غير متاحة في هذه البيئة؛ استعمل Google Chrome.",
+      "audio-capture": "تعذر الوصول إلى الميكروفون.",
+      "network": "تعذر الاتصال بخدمة التعرف الصوتي؛ تحقق من الإنترنت.",
+      "no-speech": "لم يُسمع صوت؛ تحدث بوضوح."
+    };
+    voiceStatusEl.textContent = messages[e.error] || `تعذر تشغيل الصوت (${e.error})`;
+  };
+  recognition.onend = () => {
+    setVoiceUiState(false);
+    if(wantListen && !voiceErr) setTimeout(() => { try{ recognition.start(); }catch(_){} }, 250);
+  };
+  voiceBtn.addEventListener("click", () => {
+    try{ wantListen = true; recognition.start(); }
+    catch(err){ setVoiceUiState(false); voiceStatusEl.textContent = `تعذر بدء الاستماع: ${err.message}`; }
+  });
+  stopVoiceBtn.addEventListener("click", () => {
+    wantListen = false;
+    try{ recognition.stop(); } finally { setVoiceUiState(false); voiceStatusEl.textContent = "تم إيقاف الإدخال الصوتي."; }
+  });
+}
+
+function splitUtterances(t){
+  const w = t.trim().split(/\s+/).filter(Boolean), segs = []; let curSeg = [];
+  const joins = /^(و?نصف|demi|half|فاصلة|virgule|point|comma|مبرر|مبررة|عذر|justifié|justifie|justified|excused|و|et|and)$/i;
+  for(let i=0;i<w.length;i++){
+    curSeg.push(w[i]);
+    const nx = w[i+1] || "";
+    const ends = spokenToValue(w[i])!==null || /^(تخطي|التالي|suivant|next|skip)$/i.test(w[i]);
+    if(ends && !joins.test(nx)){ segs.push(curSeg.join(" ")); curSeg = []; }
+  }
+  if(curSeg.length) segs.push(curSeg.join(" "));
+  return segs;
+}
+function handleMany(t){ splitUtterances(t).forEach(handleSpoken); }
+
+// ---- keyboard dictation
+let dictOn=false, dictDone=0, dictT=null;
+const dictInp = $("dictInput");
+function dictStart(){
+  dictOn = true; dictDone = dictInp.value.length;
+  $("dictToggle").textContent = "⏹ إيقاف الإملاء"; $("dictToggle").className = "b-d";
+  dictInp.focus();
+  setStatus("الإملاء يعمل: اضغط أيقونة الميكروفون في لوحة المفاتيح وانطق النقطة.");
+}
+function dictStop(){
+  dictOn = false; clearTimeout(dictT);
+  $("dictToggle").textContent = "🎙 إملاء بالكيبورد"; $("dictToggle").className = "b-w";
+  dictInp.blur(); setStatus("تم إيقاف الإملاء.");
+}
+$("dictToggle").onclick = () => dictOn ? dictStop() : dictStart();
+function processDict(){
+  const v = dictInp.value, tail = v.slice(dictDone).trim(); dictDone = v.length;
+  if(tail && students.length) handleMany(tail);
+  if(dictInp.value.length > 500){ dictInp.value = ""; dictDone = 0; }
+}
+dictInp.addEventListener("input", () => {
+  clearTimeout(dictT);
+  if(dictInp.value.length < dictDone) dictDone = dictInp.value.length;
+  dictT = setTimeout(processDict, 600);
+});
+dictInp.addEventListener("blur", () => { if(!dictOn) return; setTimeout(() => { if(dictOn && document.activeElement===document.body) dictInp.focus(); }, 250); });
+
+// ---- key click sounds
+let actx = null;
+const audio = () => { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; };
+function tone(f1, f2, dur, type, vol){
+  const c=audio(), t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(f1,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noise(dur, vol, hp){
+  const c=audio(), n=Math.floor(c.sampleRate*dur), buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain();
+  s.buffer=buf; f.type="highpass"; f.frequency.value=hp; g.gain.value=vol;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+}
+const SND = {
+  click:()=>noise(0.035,0.6,2500),
+  mech:()=>{ noise(0.02,0.7,1500); tone(180,90,0.05,"square",0.12); },
+  tick:()=>tone(1800,1200,0.04,"sine",0.3),
+  pop:()=>tone(520,140,0.09,"sine",0.5),
+  beep:()=>tone(880,null,0.07,"triangle",0.3),
+  wood:()=>tone(330,200,0.06,"square",0.15),
+  bell:()=>tone(1400,null,0.2,"sine",0.25)
+};
+function playKey(){ const k=$("soundSel").value; if(k!=="none" && SND[k]){ try{ SND[k](); }catch(_){} } }
+try{ const sv=localStorage.getItem("rk_sound"); if(sv && SND[sv] || sv==="none") $("soundSel").value=sv; }catch(_){}
+$("soundSel").addEventListener("change", () => { try{ localStorage.setItem("rk_sound",$("soundSel").value); }catch(_){} playKey(); });
+document.addEventListener("pointerdown", e => { if(e.target.closest("#pad button, [data-abs], #prev, #clearCur")) playKey(); });
+
+// ---- OCR
+const ocrHandler = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  if(!students.length){ setStatus("حمّل ملف الإكسل أولًا."); return; }
+  setStatus("جارٍ قراءة الصورة…");
+  try{
+    const {data} = await Tesseract.recognize(f, "eng");
+    ocrNums = (data.text.replace(/,/g,".").match(/\d+(?:\.\d+)?/g)||[]).filter(n=>parseFloat(n)<=max());
+    $("ocrChips").innerHTML = ocrNums.map(n=>`<span class="chip">${n}</span>`).join("") || "لا توجد أرقام";
+    $("ocrBox").style.display="block"; setStatus("راجع الأرقام ثم اضغط تطبيق.");
+  }catch(err){ setStatus("فشل قراءة الصورة: "+err.message); }
+  e.target.value="";
+};
+$("imgFile").addEventListener("change", ocrHandler);
+$("camFile").addEventListener("change", ocrHandler);
+$("ocrApply").onclick = () => {
+  ocrNums.forEach((n,k)=>{ const s=students[cur+k]; if(s){ vals[key(s)]=parseFloat(n); applyRemark(s, parseFloat(n)); } });
+  saveDraft();
+  cur = Math.min(cur+ocrNums.length, students.length-1);
+  $("ocrBox").style.display="none"; render(); setStatus("تم تطبيق "+ocrNums.length+" نقطة.");
+};
+$("ocrCancel").onclick = () => $("ocrBox").style.display="none";
+
+// ---- export
+const colLetter = n => { let s=""; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26);} return s; };
+const xmlEsc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const xmlUnesc = t => String(t).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+function patchSheetXml(xml, edits, sstIndex){
+  let missed = 0;
+  for(const ed of edits){
+    const re = new RegExp('<c r="'+ed.ref+'"([^>]*?)(?:/>|>[\\s\\S]*?</c>)');
+    if(!re.test(xml)){ missed++; continue; }
+    xml = xml.replace(re, (all, attrs) => {
+      const s = (attrs.match(/\bs="(\d+)"/)||[])[1]; const sa = s ? ` s="${s}"` : "";
+      if(ed.v==="" || ed.v==null) return `<c r="${ed.ref}"${sa}/>`;
+      if(typeof ed.v==="number") return `<c r="${ed.ref}"${sa}><v>${Math.round(ed.v*100)/100}</v></c>`;
+      return `<c r="${ed.ref}"${sa} t="s"><v>${sstIndex(ed.v)}</v></c>`;
+    });
+  }
+  return {xml, missed};
+}
+
+const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+function outName(){ if($("safeName").checked){ return "rakmana_"+new Date().toISOString().slice(0,10)+".xlsx"; } return fileName || "نقاط_الرقمنة.xlsx"; }
+let lastBlob = null, lastName = "";
+
+async function triggerShare(blob, name, isMail){
+  const mailTo = getMailTo();
+  const subject = "نقاط الرقمنة - "+$("schoolName").textContent+" - "+name;
+  const file = new File([blob], name, {type: XLSX_MIME});
+  if(isMail){ try{ await navigator.clipboard.writeText(mailTo); }catch(_){} }
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({
+        files: [file],
+        title: subject,
+        text: subject + "\nإلى الإدارة: " + mailTo
+      });
+      return {ok: true};
+    }catch(err){
+      if(err.name === "AbortError") return {abort: true};
+    }
+  }
+  return {ok: false};
+}
+
+async function showSavePanel(blob, name, autoDownload){
+  lastBlob = blob; lastName = name; $("saveName").textContent = name;
+  const href = IS_FILE
+    ? await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(blob); })
+    : URL.createObjectURL(blob);
+  if(!href){ setStatus("⚠ تعذّر تجهيز رابط التنزيل."); return; }
+  $("saveLink").href = href; $("saveLink").download = name;
+  const mailTo = getMailTo();
+  const subject = "نقاط الرقمنة - "+$("schoolName").textContent+" - "+name;
+  $("mailLink").href = "mailto:"+mailTo+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent("السلام عليكم،\nمرفق ملف نقاط الرقمنة: "+name+"\n(يرجى إرفاق الملف المحفوظ من التنزيلات بهذه الرسالة)");
+  $("savePanel").hidden = false;
+  if(autoDownload && !IS_WEBVIEW){
+    const a = document.createElement("a"); a.href = href; a.download = name; a.style.display = "none";
+    document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500);
+  }
+}
+
+$("panelClose").onclick = () => { $("savePanel").hidden = true; };
+$("panelShare").onclick = async () => {
+  if(!lastBlob) return;
+  const res = await triggerShare(lastBlob, lastName, false);
+  if(!res.ok && !res.abort){
+    setStatus("المشاركة المباشرة غير مدعومة في هذا المتصفح. استعمل زر «حفظ في الهاتف» أو «نسخ النقاط».");
+  }
+};
+$("copySheetFallback").onclick = () => copyColumn("grades");
+
+async function doExport(mode){
+  if(!students.length){ setStatus("حمّل ملف الإكسل أولًا."); return; }
+  if(typeof JSZip==="undefined" || !origBuf){ setStatus("⚠ مكتبة التصدير لم تُحمَّل. تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة."); return; }
+  setStatus("جارٍ تجهيز ملف الإكسل…");
+  try{
+    const zip = await JSZip.loadAsync(origBuf);
+    const wbx = await zip.file("xl/workbook.xml").async("string");
+    const rels = await zip.file("xl/_rels/workbook.xml.rels").async("string");
+    const relMap = {};
+    for(const m of rels.matchAll(/<Relationship\b[^>]*>/g)){ const id=(m[0].match(/\bId="([^"]+)"/)||[])[1], tg=(m[0].match(/\bTarget="([^"]+)"/)||[])[1]; if(id) relMap[id]=tg; }
+    const sheetFile = {};
+    for(const m of wbx.matchAll(/<sheet\b[^>]*>/g)){
+      const nm = xmlUnesc((m[0].match(/\bname="([^"]*)"/)||[])[1]||""), rid=(m[0].match(/\br:id="([^"]+)"/)||[])[1];
+      let tg = relMap[rid]; if(!tg) continue; tg = tg.replace(/^\//,""); sheetFile[nm] = tg.startsWith("xl/") ? tg : "xl/"+tg;
+    }
+    let sst = await zip.file("xl/sharedStrings.xml").async("string");
+    let total = (sst.match(/<si[ >]/g)||[]).length, added = 0, uses = 0, newSi = "", cache = {};
+    const sstIndex = t => { uses++; if(!(t in cache)){ cache[t] = total + added++; newSi += `<si><t xml:space="preserve">${xmlEsc(t)}</t></si>`; } return cache[t]; };
+    const bySheet = {}; const OORS = Object.values(REM_OOR); const oor = Object.values(vals).filter(x=>OORS.includes(x)).length;
+    for(const k in vals){ const [sn,r,c]=k.split("|"); (bySheet[sn] ||= []).push({ref:colLetter(+c)+r, v:vals[k]}); }
+    let missed = 0;
+    for(const sn in bySheet){
+      const path = sheetFile[sn]; if(!path) continue;
+      const orig = await zip.file(path).async("string");
+      const res = patchSheetXml(orig, bySheet[sn], sstIndex);
+      const cnt = (x,re) => (x.match(re)||[]).length;
+      if(cnt(orig,/<c /g)!==cnt(res.xml,/<c /g) || cnt(orig,/<row /g)!==cnt(res.xml,/<row /g)) throw new Error("اختلاف في بنية الورقة «"+sn+"»");
+      if(new DOMParser().parseFromString(res.xml,"application/xml").getElementsByTagName("parsererror").length) throw new Error("خطأ في بنية الورقة «"+sn+"»");
+      missed += res.missed; zip.file(path, res.xml);
+    }
+    if(added){
+      sst = sst.replace("</sst>", newSi+"</sst>")
+               .replace(/uniqueCount="\d+"/, `uniqueCount="${total+added}"`)
+               .replace(/(\s)count="(\d+)"/, (m,sp,n)=>`${sp}count="${+n+uses}"`);
+      zip.file("xl/sharedStrings.xml", sst);
+    }
+    const raw = await zip.generateAsync({type:"arraybuffer", compression:"DEFLATE"});
+    const blob = new Blob([raw], {type:XLSX_MIME});
+    const nm = outName();
+    const extra = (missed ? " (تعذّر كتابة "+missed+" خلية)" : "") + (oor ? " — ⚠ "+oor+" نقطة خارج النطاق" : "");
+
+    if(mode==="save" && fileHandle){
+      try{ const wr = await fileHandle.createWritable(); await wr.write(blob); await wr.close(); setStatus("✔ تم الحفظ داخل نفس الملف: "+fileName+extra); return; }
+      catch(err){ setStatus("تعذّر الحفظ المباشر ("+err.message+")."); }
+    }
+
+    if(mode!=="save"){
+      const sh = await triggerShare(blob, nm, mode==="mail");
+      if(sh.ok){
+        setStatus(mode==="mail" ? "اختر Gmail ثم ألصق العنوان "+getMailTo()+" (نُسخ تلقائيًا)."+extra : "✔ تمت مشاركة الملف بنجاح."+extra);
+        return;
+      }
+      if(sh.abort){ setStatus("أُلغيت عملية الإرسال."); return; }
+    }
+
+    await showSavePanel(blob, nm, mode==="save");
+    setStatus(IS_WEBVIEW
+      ? "⚠ غلاف التطبيق يمنع التنزيل التلقائي. استخدم «نسخ النقاط احتياطياً» أو افتح التطبيق في Chrome."
+      : "✔ الملف جاهز: "+nm+extra);
+  }catch(err){ setStatus("فشل التصدير: "+err.message); }
+}
+$("exportBtn").onclick = () => doExport("save");
+$("mailBtn").onclick = () => doExport("mail");
+$("shareBtn").onclick = () => doExport("share");
+
+// ---- PWA Install
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; $("installBtn").hidden = false; });
+$("installBtn").onclick = async () => { if(!deferredPrompt) return; deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch(_){} deferredPrompt = null; $("installBtn").hidden = true; };
+window.addEventListener("appinstalled", () => setStatus("✔ تم تثبيت التطبيق على هاتفك بنجاح."));
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// ---- Copy column
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(_){
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+    document.body.appendChild(ta); ta.focus(); ta.select(); let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(_){} ta.remove(); return ok;
+  }
+}
+const DEC = /[,٫]/.test((1.5).toLocaleString(navigator.language||"ar")) ? "," : ".";
+async function copyColumn(kind){
+  if(!students.length){ setStatus("حمّل ملف الإكسل أولًا."); return; }
+  const lines = students.map(s => { const v = kind==="grades" ? getV(s) : vals[remKey(s)]; return v===undefined || v===null ? "" : String(v).replace(".", DEC); });
+  const n = lines.filter(x => x!=="").length;
+  if(!n){ setStatus("لا توجد "+(kind==="grades"?"نقاط":"ملاحظات")+" لنسخها بعد."); return; }
+  const ok = await copyText(lines.join("\n"));
+  setStatus(ok ? "✔ نُسخ "+n+" "+(kind==="grades"?"نقطة":"ملاحظة")+" بترتيب التلاميذ. في الإكسل اضغط أول خلية في العمود المقصود (الصف "+students[0].r+") ثم «لصق»."
+              : "⚠ تعذّر النسخ تلقائيًا.");
+}
+$("copyGrades").onclick = () => copyColumn("grades");
+$("copyRemarks").onclick = () => copyColumn("remarks");
+</script>
+</body>
+</html>
